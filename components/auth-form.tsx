@@ -6,15 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-type AuthFormProps = {
-  mode: "login" | "register";
-};
-
 const inputClassName =
   "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200";
 
-export function AuthForm({ mode }: AuthFormProps) {
-  const isRegister = mode === "register";
+export function AuthForm() {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,13 +24,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     const password = String(formData.get("password"));
 
     try {
-      const result = isRegister
-        ? await authClient.signUp.email({
-            name: String(formData.get("name")).trim(),
-            email,
-            password,
-          })
-        : await authClient.signIn.email({ email, password });
+      const result = await authClient.signIn.email({ email, password });
 
       if (result.error) {
         setErrorMessage(
@@ -63,33 +52,14 @@ export function AuthForm({ mode }: AuthFormProps) {
           Admin Records
         </Link>
         <h1 className="mt-8 text-3xl font-semibold tracking-tight">
-          {isRegister ? "Create your account" : "Welcome back"}
+          Welcome back
         </h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          {isRegister
-            ? "Register to access your administrative workspace."
-            : "Log in to access your administrative workspace."}
+          Log in to access your administrative workspace. Accounts are created
+          and enabled by an administrator.
         </p>
 
         <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-          {isRegister && (
-            <div>
-              <label htmlFor="name" className="text-sm font-medium">
-                Name
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                minLength={2}
-                maxLength={100}
-                required
-                className={inputClassName}
-              />
-            </div>
-          )}
-
           <div>
             <label htmlFor="email" className="text-sm font-medium">
               Email
@@ -112,7 +82,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               id="password"
               name="password"
               type="password"
-              autoComplete={isRegister ? "new-password" : "current-password"}
+              autoComplete="current-password"
               minLength={8}
               maxLength={128}
               required
@@ -131,22 +101,12 @@ export function AuthForm({ mode }: AuthFormProps) {
             disabled={isSubmitting}
             className="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSubmitting
-              ? "Please wait..."
-              : isRegister
-                ? "Create account"
-                : "Login"}
+            {isSubmitting ? "Please wait..." : "Login"}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          {isRegister ? "Already have an account?" : "New to Admin Records?"}{" "}
-          <Link
-            href={isRegister ? "/auth/login" : "/auth/register"}
-            className="font-medium text-slate-900 underline underline-offset-4"
-          >
-            {isRegister ? "Login" : "Register"}
-          </Link>
+          Need access? Contact an administrator.
         </p>
       </section>
     </main>

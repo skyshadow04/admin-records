@@ -22,9 +22,39 @@ npm run db:migrate -- --name init
 npm run dev
 ```
 
-The app uses Better Auth for email/password registration and login, with Prisma
-and PostgreSQL for users, accounts, sessions, and verification records. Use
-`npm run db:deploy` to apply committed migrations in production, and
+The app uses Better Auth for email/password login, with Prisma and PostgreSQL
+for users, accounts, sessions, and verification records. Public registration
+is disabled; administrators create accounts in `/superadmin`.
+
+## Account roles
+
+Apply the migrations, then create the first administrator using the interactive
+bootstrap command. It asks for the administrator's name, email, and password;
+the password is not echoed:
+
+```bash
+npm run db:deploy
+npm run db:bootstrap-admin
+npm run dev
+```
+
+The bootstrap command only works when no administrator credential account
+exists. New accounts default to the `USER` role and start disabled. An
+administrator can create accounts and enable or disable them at `/superadmin`.
+Disabling an account also revokes its active sessions, and the last enabled
+administrator cannot be disabled. Administrators can edit names and emails,
+reset passwords, and change account roles. Password resets revoke the user's
+active sessions. The account list is paginated with 10 users per page.
+All enabled users, regardless of role, can use the left navigation to access
+the dashboard and the Admin Files sections.
+
+To promote an existing account manually, open Prisma Studio with
+`npm run db:studio`, set its credential `Account.role` to `ADMIN`, and set the
+corresponding `User.isEnabled` field to `true`. New accounts are always created
+with the `USER` role; administrator role changes happen only in account
+management.
+
+Use `npm run db:deploy` to apply committed migrations in production and
 `npm run db:studio` to inspect the database.
 
 ## Getting Started

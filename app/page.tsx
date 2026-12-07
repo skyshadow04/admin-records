@@ -9,12 +9,6 @@ export default function Home() {
         </Link>
         <nav className="flex items-center gap-5">
           <Link
-            href="/auth/register"
-            className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
-          >
-            Register
-          </Link>
-          <Link
             href="/auth/login"
             className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >

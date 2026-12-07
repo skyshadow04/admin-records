@@ -7,11 +7,17 @@ datasource db {
   provider = "postgresql"
 }
 
+enum AccountRole {
+  USER
+  ADMIN
+}
+
 model User {
   id            String    @id
   name          String
   email         String    @unique
   emailVerified Boolean   @default(false)
+  isEnabled     Boolean   @default(false)
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -34,11 +40,11 @@ model Session {
 }
 
 model Account {
-  id                    String    @id
+  id                    String      @id
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -46,8 +52,9 @@ model Account {
   refreshTokenExpiresAt DateTime?
   scope                 String?
   password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  role                  AccountRole @default(USER)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
 
   @@index([userId])
 }
@@ -61,4 +68,45 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@index([identifier])
+}
+
+model Masterlist2022 {
+  id                      String @id
+  sn                      String
+  agent_code              String?
+  employee_code           String?
+  name_of_housemaid       String
+  nationality             String?
+  passport_num            String?
+  passport_expiry         String?
+  date_of_birth           String?
+  age                     String?
+  experience_status       Boolean?
+  date_of_arrival         String?
+  joining_date            String?
+  maid_status             String?
+  curr_visa_status        String?
+  date_of_visa_expiry     String?
+  remaining_days          String?
+  passport_handover       String?
+  package_details         String?
+  marketing               String?
+  contract_status         String?
+  housemaid_status        String?
+  sponsors                Sponsor2022[]
+}
+
+model Sponsor2022 {
+  id                  String        @id @default(cuid())
+  masterlist_id       String
+  deployment_date     String?
+  name_of_sponsor     String
+  sponsor_contact_num String?
+  replacement_for     String?
+  date_of_return      String?
+  replace_by          String?
+  reason_of_return    String?
+  masterlist          Masterlist2022 @relation(fields: [masterlist_id], references: [id], onDelete: Cascade)
+
+  @@index([masterlist_id])
 }
