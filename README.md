@@ -1,5 +1,32 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Project Setup
+
+Copy the environment template and configure PostgreSQL and the Better Auth
+secret before running the application:
+
+```bash
+cp .env.example .env
+```
+
+Set `DATABASE_URL` in `.env` to your PostgreSQL connection string and replace
+`BETTER_AUTH_SECRET` with a random secret of at least 32 characters. Generate
+one with `openssl rand -base64 32`.
+
+Generate Prisma Client, then create and apply the initial database migration:
+
+```bash
+npm install
+npm run db:generate
+npm run db:migrate -- --name init
+npm run dev
+```
+
+The app uses Better Auth for email/password registration and login, with Prisma
+and PostgreSQL for users, accounts, sessions, and verification records. Use
+`npm run db:deploy` to apply committed migrations in production, and
+`npm run db:studio` to inspect the database.
+
 ## Getting Started
 
 First, run the development server:
